@@ -20,7 +20,8 @@ android.minapi = 21
 android.accept_sdk_license = True
 p4a.branch = develop
 
-services = karaokeservice:service.py:foreground
+services = karaokeservice:service.py
+
 
 [buildozer]
 
