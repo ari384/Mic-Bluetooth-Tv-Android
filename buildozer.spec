@@ -18,6 +18,7 @@ android.permissions = RECORD_AUDIO, BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_CONNEC
 android.api = 33
 android.minapi = 21
 android.accept_sdk_license = True
+p4a.branch = develop
 
 services = karaokeservice:service.py:foreground
 
