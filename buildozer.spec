@@ -16,7 +16,7 @@ orientation = landscape
 fullscreen = 0
 
 android.permissions = INTERNET, RECORD_AUDIO, BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_CONNECT, MODIFY_AUDIO_SETTINGS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MICROPHONE
-android.api = 33
+android.api = 34
 android.minapi = 21
 android.accept_sdk_license = True
 p4a.branch = release-2024.01.21
