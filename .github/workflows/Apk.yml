@@ -1,4 +1,4 @@
-name: Build APK Karaoke TV
+name: Build APK
 
 on:
   push:
@@ -18,6 +18,12 @@ jobs:
         with:
           python-version: '3.10'
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Install system dependencies
         run: |
           sudo apt-get update --fix-missing
@@ -26,7 +32,6 @@ jobs:
             git \
             zip \
             unzip \
-            openjdk-17-jdk \
             autoconf \
             libtool \
             pkg-config \
@@ -44,18 +49,13 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install buildozer==1.5.0 cython==0.29.36 virtualenv
-   
+
       - name: Build APK with Buildozer
         run: |
-          yes | buildozer -v android debug || {
-            echo "=== GRADLE ERROR LOG ==="
-            find .buildozer -name "gradlew" -exec dirname {} \; | xargs -I {} sh -c 'cd "{}" && ./gradlew assembleDebug --stacktrace'
-            exit 1
-          }
+          yes | buildozer -v android debug
 
-      
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: karaoke-tv-apk
+          name: app-apk
           path: bin/*.apk
