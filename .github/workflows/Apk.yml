@@ -43,11 +43,20 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
+          pip install buildozer==1.5.0 cython==0.29.36 virtualenv
 
-      - name: Build APK with Buildozer
+      - name: Prepare buildozer.spec & Build APK
         run: |
-          yes | buildozer android debug
+          if [ ! -f "buildozer.spec" ]; then
+            buildozer init
+            sed -i 's/title = My Application/title = Karaoke TV/g' buildozer.spec
+            sed -i 's/package.name = myapp/package.name = karaoketv/g' buildozer.spec
+            sed -i 's/requirements = python3,kivy/requirements = python3,kivy,pyjnius/g' buildozer.spec
+            sed -i 's/#android.permissions = INTERNET/android.permissions = RECORD_AUDIO, BLUETOOTH, BLUETOOTH_ADMIN, BLUETOOTH_CONNECT, MODIFY_AUDIO_SETTINGS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MICROPHONE/g' buildozer.spec
+            sed -i 's/#services = NAME:ENTRYPOINT_PY:TYPE/services = karaokeservice:service.py:foreground/g' buildozer.spec
+          fi
+          sed -i 's/log_level = 1/log_level = 2/g' buildozer.spec
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
