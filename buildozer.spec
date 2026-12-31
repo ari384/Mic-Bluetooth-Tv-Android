@@ -6,6 +6,7 @@ package.domain = org.mickaraoke
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
+source.exclude_dirs = tests, bin, venv, .git, .github, .buildozer
 
 version = 1.0
 
@@ -18,10 +19,9 @@ android.permissions = INTERNET, RECORD_AUDIO, BLUETOOTH, BLUETOOTH_ADMIN, BLUETO
 android.api = 33
 android.minapi = 21
 android.accept_sdk_license = True
-p4a.branch = develop
+p4a.branch = release-2024.01.21
 
 services = karaokeservice:service.py
-
 
 [buildozer]
 
