@@ -1,4 +1,7 @@
 import socket
+from kivy.config import Config
+Config.set('kivy', 'exit_on_escape', '0')  # Wajib agar tombol Back remote bisa ditangkap kode Python
+
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
@@ -24,6 +27,7 @@ class KaraokeTVApp(App):
         return ip
 
     def build(self):
+        
         if platform == 'android':
             request_permissions([
                 Permission.INTERNET,
@@ -56,7 +60,7 @@ class KaraokeTVApp(App):
         self.buttons = [self.btn_start, self.btn_stop]
         self.update_focus()
 
-        Window.bind(on_key_down=self.on_remote_key)
+        Window.bind(on_keyboard=self.on_android_back)
         Window.bind(on_key_up=self.on_remote_key_up)
 
         # Otomatis aktifkan layanan 1 detik setelah aplikasi dibuka
@@ -111,6 +115,12 @@ class KaraokeTVApp(App):
             except Exception:
                 pass
         App.get_running_app().stop()
+    def on_android_back(self, window, key, *args):
+        # 27 = ESC/Back standar, 1001 = Android Back Button khusus
+        if key in (27, 1001):
+            self.stop_and_exit(None)
+            return True
+        return False
 
 if __name__ == '__main__':
     KaraokeTVApp().run()
