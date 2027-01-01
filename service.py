@@ -65,7 +65,7 @@ def udp_receiver_thread(player, chunk_size):
 
 def start_karaoke_loop():
     service = PythonService.mService
-    service.setAutoRestartService(True)
+    
     wake_lock = keep_service_alive(service)
 
     audio_manager = service.getSystemService(Context.AUDIO_SERVICE)
