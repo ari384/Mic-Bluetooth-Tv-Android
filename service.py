@@ -74,12 +74,12 @@ def start_karaoke_loop():
     audio_manager = service.getSystemService(Context.AUDIO_SERVICE)
     audio_manager.setMode(AudioManager.MODE_NORMAL)
 
-    sample_rate = 24000
+    sample_rate = 44100
     channel_out = AudioFormat.CHANNEL_OUT_MONO
     encoding = AudioFormat.ENCODING_PCM_16BIT
 
     min_buf_out = AudioTrack.getMinBufferSize(sample_rate, channel_out, encoding)
-    chunk_size = 1024
+    chunk_size = 2048
 
     attr = AudioAttributesBuilder() \
         .setUsage(AudioAttributes.USAGE_MEDIA) \
