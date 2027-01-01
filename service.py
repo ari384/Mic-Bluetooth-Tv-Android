@@ -72,12 +72,12 @@ def start_karaoke_loop():
     audio_manager.setMode(AudioManager.MODE_NORMAL)
 
     # 48000Hz native Android TV agar suara vokal asli tidak berubah jadi robot
-    sample_rate = 48000
+    sample_rate = 22050
     channel_out = AudioFormat.CHANNEL_OUT_MONO
     encoding = AudioFormat.ENCODING_PCM_16BIT
 
     min_buf_out = AudioTrack.getMinBufferSize(sample_rate, channel_out, encoding)
-    chunk_size = 2048
+    chunk_size = 4096
 
     attr = AudioAttributesBuilder() \
         .setUsage(AudioAttributes.USAGE_MEDIA) \
