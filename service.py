@@ -19,7 +19,6 @@ NotificationManager = autoclass('android.app.NotificationManager')
 BuildVersion = autoclass('android.os.Build$VERSION')
 
 def keep_service_alive(service):
-    """Mengubah service menjadi Foreground Service resmi + WakeLock agar tidak dimatikan TV"""
     channel_id = "karaoke_bg_channel"
     if BuildVersion.SDK_INT >= 26:
         channel = NotificationChannel(
@@ -36,15 +35,13 @@ def keep_service_alive(service):
     icon_id = service.getApplicationInfo().icon
     notification = builder \
         .setContentTitle("Mic Karaoke TV Aktif") \
-        .setContentText("Menerima suara mikrofon di latar belakang...") \
+        .setContentText("Menerima suara mikrofon HD di latar belakang...") \
         .setSmallIcon(icon_id) \
         .setOngoing(True) \
         .build()
 
-    # Angka 1 adalah ID notifikasi foreground
     service.startForeground(1, notification)
 
-    # Kunci CPU agar tidak masuk mode tidur saat YouTube berjalan
     power_manager = service.getSystemService(Context.POWER_SERVICE)
     wake_lock = power_manager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "KaraokeTV::MicWakeLock")
     wake_lock.acquire()
@@ -53,7 +50,7 @@ def keep_service_alive(service):
 def udp_receiver_thread(player, chunk_size):
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, chunk_size * 4)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, chunk_size * 8)
     sock.bind(('0.0.0.0', 5005))
 
     try:
@@ -74,7 +71,8 @@ def start_karaoke_loop():
     audio_manager = service.getSystemService(Context.AUDIO_SERVICE)
     audio_manager.setMode(AudioManager.MODE_NORMAL)
 
-    sample_rate = 44100
+    # 48000Hz native Android TV agar suara vokal asli tidak berubah jadi robot
+    sample_rate = 48000
     channel_out = AudioFormat.CHANNEL_OUT_MONO
     encoding = AudioFormat.ENCODING_PCM_16BIT
 
@@ -95,9 +93,8 @@ def start_karaoke_loop():
     player = AudioTrackBuilder() \
         .setAudioAttributes(attr) \
         .setAudioFormat(fmt) \
-        .setBufferSizeInBytes(min_buf_out) \
+        .setBufferSizeInBytes(min_buf_out * 2) \
         .setTransferMode(AudioTrack.MODE_STREAM) \
-        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY) \
         .build()
 
     player.play()
