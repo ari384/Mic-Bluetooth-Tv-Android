@@ -49,30 +49,33 @@ class KaraokeTVApp(App):
         self.btn_start.bind(on_press=self.start_service)
         layout.add_widget(self.btn_start)
         
-        self.btn_stop = Button(text='MATIKAN MIKROFON', font_size='28sp', size_hint_y=0.32)
-        self.btn_stop.bind(on_press=self.stop_service)
+        self.btn_stop = Button(text='MATIKAN & KELUAR', font_size='28sp', size_hint_y=0.32)
+        self.btn_stop.bind(on_press=self.stop_and_exit)
         layout.add_widget(self.btn_stop)
 
         self.buttons = [self.btn_start, self.btn_stop]
         self.update_focus()
 
-        # Tangkap semua variasi tombol remote Android TV (on_key_down & on_key_up)
         Window.bind(on_key_down=self.on_remote_key)
         Window.bind(on_key_up=self.on_remote_key_up)
 
-        # OTOMATIS AKTIFKAN KARAOKE 1 DETIK SETELAH APLIKASI DIBUKA
+        # Otomatis aktifkan layanan 1 detik setelah aplikasi dibuka
         Clock.schedule_once(lambda dt: self.start_service(None), 1.0)
         return layout
 
     def update_focus(self):
         for i, btn in enumerate(self.buttons):
             if i == self.selected_index:
-                btn.background_color = (0.1, 0.7, 0.3, 1)  # Hijau terang
+                btn.background_color = (0.1, 0.7, 0.3, 1)
             else:
-                btn.background_color = (0.35, 0.35, 0.35, 1)  # Abu-abu
+                btn.background_color = (0.35, 0.35, 0.35, 1)
 
     def on_remote_key(self, window, key, scancode, codepoint, modifier):
-        # Navigasi Atas (273 / scancode 103 / 19) & Bawah (274 / scancode 108 / 20)
+        # Tombol Back di remote Android TV (key 27 atau scancode 4 / 158) -> Langsung matikan & keluar
+        if key == 27 or scancode in (4, 158):
+            self.stop_and_exit(None)
+            return True
+        # Panah Atas / Bawah remote
         if key in (273, 274, 19, 20) or scancode in (103, 108, 19, 20):
             self.selected_index = (self.selected_index + 1) % len(self.buttons)
             self.update_focus()
@@ -80,7 +83,7 @@ class KaraokeTVApp(App):
         return False
 
     def on_remote_key_up(self, window, key, scancode):
-        # Semua kode tombol OK / Enter / D-Pad Center pada remote Android TV
+        # Tombol OK / Enter remote
         if key in (13, 23, 32, 271, 160) or scancode in (23, 66, 96, 28, 353):
             self.buttons[self.selected_index].trigger_action(duration=0.1)
             return True
@@ -92,19 +95,22 @@ class KaraokeTVApp(App):
                 mActivity = autoclass('org.kivy.android.PythonActivity').mActivity
                 ServiceClass = autoclass('org.mickaraoke.mickaraoke.ServiceKaraokeservice')
                 ServiceClass.start(mActivity, '')
-                self.ip_label.text = f'Status: [color=00ff00][b]AKTIF OTOMATIS[/b][/color]\nHubungkan HP ke IP: [b]{self.get_local_ip()}[/b]'
+                self.ip_label.text = (
+                    f'Status: [color=00ff00][b]AKTIF[/b][/color] | IP TV: [b]{self.get_local_ip()}[/b]\n'
+                    f'[size=20sp]Tekan HOME untuk buka YouTube • Tekan BACK untuk Matikan[/size]'
+                )
             except Exception as e:
                 self.ip_label.text = f'Gagal mulai: {e}'
 
-    def stop_service(self, instance):
+    def stop_and_exit(self, instance):
         if platform == 'android':
             try:
                 mActivity = autoclass('org.kivy.android.PythonActivity').mActivity
                 ServiceClass = autoclass('org.mickaraoke.mickaraoke.ServiceKaraokeservice')
                 ServiceClass.stop(mActivity)
-                self.ip_label.text = f'Status: [color=ff5555][b]MATI[/b][/color] | IP TV: [b]{self.get_local_ip()}[/b]'
-            except Exception as e:
-                self.ip_label.text = f'Gagal berhenti: {e}'
+            except Exception:
+                pass
+        App.get_running_app().stop()
 
 if __name__ == '__main__':
     KaraokeTVApp().run()
